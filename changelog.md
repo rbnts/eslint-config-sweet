@@ -1,5 +1,16 @@
 # changelog
 
+## v34.0.0 (16-10-2026)
+
+- upgrade `eslint-plugin-unicorn`, `typescript-eslint`, add `eslint-plugin-regexp`
+- drop `@e18e/eslint-plugin`, `eslint-plugin-sonarjs`, `eslint-plugin-no-unsanitized`
+- remove deprecated rules, prefer ts and unicorn rule variants
+- enforce arrow functions (no parens on single params) and blank lines around blocks, before return, after declarations
+- adjust quotes, template literals, object props, empty braces, ts array types
+- fix global ignores and package types, lint dot-directories, stop linting `.svelte`, `.vue`, `.astro`
+- add node globals and allow side effects in config files
+- extend tests to cover new rules, ignores and config files
+
 ## v33.0.0
 
 - update readme badges

@@ -1,16 +1,16 @@
 {
   "name": "eslint-config-sweet",
-  "version": "33.0.0",
+  "version": "34.0.0",
   "description": "ESLint shareable config for the most sweet-ass JavaScript and TypeScript. 🤙🏼",
   "keywords": [
     "eslint-config"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/robinloeffel/eslint-config-sweet.git"
+    "url": "git+https://github.com/rbnts/eslint-config-sweet.git"
   },
   "license": "MIT",
-  "author": "Robin Löffel",
+  "author": "rbnts",
   "type": "module",
   "exports": "./eslint.config.js",
   "types": "./eslint.config.d.ts",
@@ -20,23 +20,25 @@
   ],
   "scripts": {
     "check": "eslint-config-inspector",
+    "lint": "eslint --ignore-pattern test/fixtures/ .",
+    "publint": "publint",
     "start": "vitest"
   },
   "dependencies": {
-    "@e18e/eslint-plugin": "^0.5.0",
     "@eslint/js": "^10.0.1",
     "@stylistic/eslint-plugin": "^5.10.0",
-    "eslint-plugin-no-unsanitized": "^4.1.5",
-    "eslint-plugin-sonarjs": "^4.0.3",
-    "eslint-plugin-unicorn": "^64.0.0",
-    "typescript-eslint": "^8.60.0"
+    "eslint-plugin-regexp": "^3.3.1",
+    "eslint-plugin-unicorn": "^77.0.0",
+    "globals": "^17.13.0",
+    "typescript-eslint": "^8.71.1"
   },
   "devDependencies": {
-    "@eslint/config-inspector": "3.0.4",
-    "eslint": "10.4.1",
+    "@eslint/config-inspector": "3.5.0",
+    "eslint": "10.12.0",
+    "publint": "0.3.25",
     "robins-tsconfig": "5.0.0",
     "typescript": "6.0.3",
-    "vitest": "4.1.7"
+    "vitest": "5.0.3"
   },
   "peerDependencies": {
     "eslint": ">=10",

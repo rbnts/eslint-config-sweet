@@ -1,3 +1,3 @@
-import type { Config } from "eslint/config";
-declare const sweet: Config[];
+import type { defineConfig } from "eslint/config";
+declare const sweet: ReturnType<typeof defineConfig>;
 export default sweet;

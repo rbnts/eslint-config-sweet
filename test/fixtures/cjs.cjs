@@ -7,3 +7,5 @@ module.exports = {
     useBuiltIns: 'usage'
   },]]
 };
+process.cwd();
+window.close();

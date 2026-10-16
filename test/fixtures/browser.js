@@ -26,3 +26,16 @@ document.body.addEventListener("scroll");
 document.body.innerHTML = "<div>" + y() + "</div>";
 
 y();
+
+const template = `template`;
+const object = { a: 1, b: 2,
+  c: 3 };
+y(object, template);
+
+const pattern = /[a-zA-Z0-9_]/u;
+const identity = (value) => value;
+
+y(pattern, identity);
+
+import { a } from "./module.js";
+import { b } from "./module.js";

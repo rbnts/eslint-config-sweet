@@ -1,26 +1,27 @@
-import e18e from "@e18e/eslint-plugin";
 import js from "@eslint/js";
 import stylistic from "@stylistic/eslint-plugin";
-import noUnsanitized from "eslint-plugin-no-unsanitized";
-import sonarjs from "eslint-plugin-sonarjs";
+import regexp from "eslint-plugin-regexp";
 import unicorn from "eslint-plugin-unicorn";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
+import globals from "globals";
 import ts from "typescript-eslint";
 
 export default defineConfig(
+  globalIgnores(
+    [
+      "**/dist/",
+      "**/build/",
+      "**/out/",
+      "**/public/"
+    ],
+    "ignores"
+  ),
   {
     name: "globals",
     linterOptions: {
       reportUnusedDisableDirectives: "error",
       reportUnusedInlineConfigs: "error"
-    },
-    ignores: [
-      "**/dist/",
-      "**/build/",
-      "**/out/",
-      "**/public/",
-      "**/.*/"
-    ]
+    }
   },
   {
     name: "vanilla",
@@ -34,11 +35,9 @@ export default defineConfig(
       "no-promise-executor-return": "error",
       "no-self-compare": "error",
       "no-template-curly-in-string": "error",
-      "no-unassigned-vars": "error",
       "no-unmodified-loop-condition": "error",
       "no-unreachable-loop": "error",
       "no-use-before-define": "error",
-      "no-useless-assignment": "error",
       "require-atomic-updates": "error",
 
       // https://eslint.org/docs/latest/rules/#suggestions
@@ -49,18 +48,15 @@ export default defineConfig(
       "class-methods-use-this": "error",
       "complexity": "error",
       "consistent-return": "error",
-      "consistent-this": "error",
       "curly": "error",
       "default-case": "error",
       "default-case-last": "error",
       "default-param-last": "error",
       "dot-notation": "error",
       "eqeqeq": "error",
-      "func-style": "error",
       "grouped-accessor-pairs": "error",
       "guard-for-in": "error",
       "init-declarations": "error",
-      "logical-assignment-operators": "error",
       "max-classes-per-file": "error",
       "max-depth": "error",
       "max-lines-per-function": "error",
@@ -86,7 +82,6 @@ export default defineConfig(
       "no-implicit-globals": "error",
       "no-implied-eval": "error",
       "no-inline-comments": "error",
-      "no-invalid-this": "error",
       "no-iterator": "error",
       "no-label-var": "error",
       "no-labels": "error",
@@ -95,8 +90,6 @@ export default defineConfig(
       "no-loop-func": "error",
       "no-multi-assign": "error",
       "no-multi-str": "error",
-      "no-negated-condition": "error",
-      "no-nested-ternary": "error",
       "no-new": "error",
       "no-new-func": "error",
       "no-new-wrappers": "error",
@@ -111,23 +104,23 @@ export default defineConfig(
       "no-shadow": "error",
       "no-throw-literal": "error",
       "no-undef-init": "error",
-      "no-undefined": "error",
       "no-underscore-dangle": "error",
       "no-unneeded-ternary": "error",
       "no-unused-expressions": "error",
       "no-useless-call": "error",
       "no-useless-computed-key": "error",
-      "no-useless-concat": "error",
       "no-useless-constructor": "error",
       "no-useless-rename": "error",
       "no-useless-return": "error",
       "no-var": "error",
-      "object-shorthand": "error",
+      "object-shorthand": [
+        "error",
+        "properties"
+      ],
       "one-var": [
         "error",
         "never"
       ],
-      "operator-assignment": "error",
       "prefer-arrow-callback": "error",
       "prefer-const": "error",
       "prefer-destructuring": "error",
@@ -136,7 +129,6 @@ export default defineConfig(
       "prefer-object-has-own": "error",
       "prefer-object-spread": "error",
       "prefer-promise-reject-errors": "error",
-      "prefer-regex-literals": "error",
       "prefer-rest-params": "error",
       "prefer-spread": "error",
       "prefer-template": "error",
@@ -150,14 +142,13 @@ export default defineConfig(
     extends: [
       js.configs.recommended,
       unicorn.configs.recommended,
-      sonarjs.configs.recommended,
-      noUnsanitized.configs.recommended,
-      e18e.configs.recommended,
+      regexp.configs.recommended,
       stylistic.configs.customize({
         semi: true,
         quotes: "double",
         braceStyle: "1tbs",
-        commaDangle: "never"
+        commaDangle: "never",
+        jsx: false
       })
     ],
     rules: {
@@ -166,44 +157,110 @@ export default defineConfig(
         "consistent"
       ],
       "@stylistic/array-bracket-newline": "error",
+      "@stylistic/arrow-parens": [
+        "error",
+        "as-needed"
+      ],
       "@stylistic/curly-newline": [
         "error",
-        "always"
+        {
+          minElements: 1
+        }
       ],
       "@stylistic/function-call-spacing": "error",
-      "@stylistic/line-comment-position": "error",
+      "@stylistic/function-paren-newline": [
+        "error",
+        "multiline-arguments"
+      ],
       "@stylistic/lines-around-comment": "error",
       "@stylistic/multiline-comment-style": "error",
       "@stylistic/newline-per-chained-call": "error",
       "@stylistic/no-confusing-arrow": "error",
       "@stylistic/no-extra-semi": "error",
+      "@stylistic/object-curly-newline": [
+        "error",
+        {
+          consistent: true
+        }
+      ],
+      "@stylistic/object-property-newline": [
+        "error",
+        {
+          allowAllPropertiesOnSameLine: true
+        }
+      ],
+      "@stylistic/padding-line-between-statements": [
+        "error",
+        {
+          blankLine: "always",
+          prev: "*",
+          next: "return"
+        },
+        {
+          blankLine: "always",
+          prev: [
+            "const",
+            "let"
+          ],
+          next: "*"
+        },
+        {
+          blankLine: "any",
+          prev: [
+            "const",
+            "let"
+          ],
+          next: [
+            "const",
+            "let"
+          ]
+        },
+        {
+          blankLine: "always",
+          prev: "*",
+          next: "multiline-block-like"
+        },
+        {
+          blankLine: "always",
+          prev: "multiline-block-like",
+          next: "*"
+        }
+      ],
+      "@stylistic/quotes": [
+        "error",
+        "double",
+        {
+          avoidEscape: true,
+          allowTemplateLiterals: "never"
+        }
+      ],
       "@stylistic/semi-style": "error",
       "@stylistic/switch-colon-spacing": "error",
 
-      "unicorn/better-regex": "error",
       "unicorn/consistent-destructuring": "error",
+      "unicorn/consistent-function-style": [
+        "error",
+        {
+          default: "arrow-function",
+          namedFunctions: "arrow-function",
+          namedExports: "arrow-function",
+          callbacks: "arrow-function",
+          objectProperties: "arrow-function",
+          reassignedVariables: "arrow-function",
+          typedVariables: "arrow-function"
+        }
+      ],
       "unicorn/no-named-default": "off",
       "unicorn/no-null": "off",
-
-      "sonarjs/no-collapsible-if": "error",
-      "sonarjs/prefer-immediate-return": "error",
-      "sonarjs/shorthand-property-grouping": "error"
+      "unicorn/no-unsafe-dom-html": "error"
     }
   },
   {
     name: "typescript",
-    files: [
-      "**/*.{ts,mts,cts}",
-      "**/*.{svelte,vue,astro}"
-    ],
+    files: ["**/*.{ts,mts,cts}"],
     languageOptions: {
       parserOptions: {
-        projectService: true,
-        extraFileExtensions: [
-          ".svelte",
-          ".vue",
-          ".astro"
-        ]
+        projectService: true
       }
     },
     extends: [
@@ -211,8 +268,16 @@ export default defineConfig(
       ts.configs.stylisticTypeChecked
     ],
     rules: {
+      "@typescript-eslint/array-type": [
+        "error",
+        {
+          default: "array-simple"
+        }
+      ],
       "class-methods-use-this": "off",
       "@typescript-eslint/class-methods-use-this": "error",
+      "consistent-return": "off",
+      "@typescript-eslint/consistent-return": "error",
       "@typescript-eslint/consistent-type-assertions": [
         "error",
         {
@@ -236,13 +301,10 @@ export default defineConfig(
       "@typescript-eslint/member-ordering": "error",
       "@typescript-eslint/method-signature-style": "error",
       "@typescript-eslint/no-import-type-side-effects": "error",
-      "no-loop-func": "off",
-      "@typescript-eslint/no-loop-func": "error",
       "no-shadow": "off",
       "@typescript-eslint/no-shadow": "error",
       "@typescript-eslint/no-unnecessary-parameter-property-assignment": "error",
       "@typescript-eslint/no-unnecessary-qualifier": "error",
-      "@typescript-eslint/no-unnecessary-type-conversion": "error",
       "no-use-before-define": "off",
       "@typescript-eslint/no-use-before-define": "error",
       "@typescript-eslint/no-useless-empty-export": "error",
@@ -254,9 +316,29 @@ export default defineConfig(
       "@typescript-eslint/prefer-enum-initializers": "error",
       "@typescript-eslint/prefer-readonly": "error",
       "@typescript-eslint/promise-function-async": "error",
-      "@typescript-eslint/require-array-sort-compare": "error",
       "@typescript-eslint/strict-void-return": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error"
+    }
+  },
+  {
+    name: "config-files",
+    files: [
+      "**/*.config.*",
+      "**/.*rc.*"
+    ],
+    rules: {
+      "unicorn/no-top-level-side-effects": "off"
+    }
+  },
+  {
+    name: "node",
+    files: [
+      "**/*.config.*",
+      "**/.*rc.*",
+      "**/*.cjs"
+    ],
+    languageOptions: {
+      globals: globals.node
     }
   }
 );

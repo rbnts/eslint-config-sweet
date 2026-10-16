@@ -5,7 +5,7 @@
 [![typescript types](https://npmx.dev/api/registry/badge/types/eslint-config-sweet)](https://npmx.dev/eslint-config-sweet)
 [![license](https://npmx.dev/api/registry/badge/license/eslint-config-sweet)](https://npmx.dev/eslint-config-sweet)
 
-> ESLint [shareable config](https://eslint.org/docs/developer-guide/shareable-configs.html) for the most sweet-ass JavaScript and TypeScript. 🤙🏼
+> ESLint [shareable config](https://eslint.org/docs/latest/extend/shareable-configs) for the most sweet-ass JavaScript and TypeScript. 🤙🏼
 
 ## Installation
 
@@ -24,6 +24,39 @@ import sweet from "eslint-config-sweet";
 export default defineConfig(sweet);
 ```
 
+`sweet` adds Node globals to config files and `.cjs` files. For everything else, install [`globals`](https://www.npmjs.com/package/globals) and [add the ones](https://eslint.org/docs/latest/use/configure/language-options#predefined-global-variables) of the environment your code runs in:
+
+```js
+import { defineConfig } from "eslint/config";
+import sweet from "eslint-config-sweet";
+import globals from "globals";
+
+export default defineConfig(
+  sweet,
+  {
+    files: ["src/**"],
+    languageOptions: {
+      globals: globals.browser
+    }
+  }
+);
+```
+
+`sweet` ignores `dist`, `build`, `out`, and `public` folders. To also skip everything in your `.gitignore`, [include it](https://eslint.org/docs/latest/use/configure/ignore#including-gitignore-files) in your config:
+
+```js
+import { fileURLToPath } from "node:url";
+import { defineConfig, includeIgnoreFile } from "eslint/config";
+import sweet from "eslint-config-sweet";
+
+const gitignorePath = fileURLToPath(new URL(".gitignore", import.meta.url));
+
+export default defineConfig(
+  includeIgnoreFile(gitignorePath, { gitignoreResolution: true }),
+  sweet
+);
+```
+
 ## Pro Tip for VS Code
 
 To make your experience even better, Microsoft has added a rad feature to VS Code that makes cleaning up `import` and `export` statements a breeze! Go to your user settings via `⌘ + ⇧ + p`, then type `user json`, and hit enter. Add `"source.organizeImports": "explicit"` to `"editor.codeActionsOnSave"` as seen [here in the VS Code docs](https://code.visualstudio.com/docs/typescript/typescript-refactoring#_code-actions-on-save), and save that bad boy.
@@ -32,7 +65,7 @@ Boom, VS Code will now automatically remove unused `import`s and `export`s, as w
 
 ## How will my code look when using this?
 
-Sweet, man. That's the point. On a more serious note though: It mostly, enforces consistency, even though it may not look like it the first few moments. It will make your code feel more lightweight and nudge you towards using more modern APIs and good practices, while maintaining readability and keeping complexity down.
+Sweet, man. That's the point. On a more serious note though: It mostly enforces consistency, even though it may not look like it the first few moments. It will make your code feel more lightweight and nudge you towards using more modern APIs and good practices, while maintaining readability and keeping complexity down.
 
 ## Nice to know
 
