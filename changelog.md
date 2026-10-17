@@ -1,5 +1,9 @@
 # changelog
 
+## v35.0.0 (17-10-2026)
+
+- allow single-line block comments again
+
 ## v34.0.0 (16-10-2026)
 
 - upgrade `eslint-plugin-unicorn`, `typescript-eslint`, add `eslint-plugin-regexp`

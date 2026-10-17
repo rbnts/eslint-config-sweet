@@ -54,6 +54,10 @@ describe("module", async () => {
 
     expect(messages?.map(item => item.message)).toContain("'process' is not defined.");
   });
+
+  test("finds no: unicorn/single-line-block-comment-style", () => {
+    expect(findMessage(results, "unicorn/single-line-block-comment-style")).toBeUndefined();
+  });
 });
 
 describe.each(["vite.config.js", ".prettierrc.js"])("config file: %s", async fixture => {

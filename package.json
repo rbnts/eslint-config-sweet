@@ -1,6 +1,6 @@
 {
   "name": "eslint-config-sweet",
-  "version": "34.0.0",
+  "version": "35.0.0",
   "description": "ESLint shareable config for the most sweet-ass JavaScript and TypeScript. 🤙🏼",
   "keywords": [
     "eslint-config"

@@ -252,7 +252,11 @@ export default defineConfig(
       ],
       "unicorn/no-named-default": "off",
       "unicorn/no-null": "off",
-      "unicorn/no-unsafe-dom-html": "error"
+      "unicorn/no-unsafe-dom-html": "error",
+      "unicorn/single-line-block-comment-style": [
+        "error",
+        "single-line"
+      ]
     }
   },
   {
