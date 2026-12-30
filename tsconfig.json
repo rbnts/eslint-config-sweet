@@ -1,3 +1,6 @@
 {
-  "extends": "robins-tsconfig"
+  "extends": "robins-tsconfig",
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }

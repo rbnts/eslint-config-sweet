@@ -1,12 +1,15 @@
+import path from "node:path";
 import { ESLint } from "eslint";
 import { describe, expect, test } from "vitest";
 
 const eslint = new ESLint();
+const lintResults = await eslint.lintFiles("test/fixtures");
+const results = new Map(lintResults.map(result => [path.basename(result.filePath), result]));
 
-const findMessage = (
-  results: ESLint.LintResult[],
+const messages = (
+  fixture: string,
   ruleId: string
-) => results.at(0)?.messages.find(item => item.ruleId === ruleId);
+) => results.get(fixture)?.messages.filter(item => item.ruleId === ruleId) ?? [];
 
 describe.each([
   "browser.js",
@@ -15,15 +18,13 @@ describe.each([
   "module.js",
   "vite.config.js",
   ".prettierrc.js"
-])("fixtures: %s", async fixture => {
-  const results = await eslint.lintFiles(`./test/fixtures/${fixture}`);
-
+])("fixtures: %s", fixture => {
   test("parses without fatal errors", () => {
-    expect(results.at(0)?.fatalErrorCount).toBe(0);
+    expect(results.get(fixture)?.fatalErrorCount).toBe(0);
   });
 
   test("uses no deprecated rules", () => {
-    expect(results.at(0)?.usedDeprecatedRules).toStrictEqual([]);
+    expect(results.get(fixture)?.usedDeprecatedRules).toStrictEqual([]);
   });
 });
 
@@ -33,8 +34,8 @@ describe("ignores", () => {
     "build/x.js",
     "out/x.js",
     "public/x.js"
-  ])("ignores: %s", async path => {
-    expect(await eslint.isPathIgnored(path)).toBe(true);
+  ])("ignores: %s", async file => {
+    expect(await eslint.isPathIgnored(file)).toBe(true);
   });
 
   test("lints: .github/x.js", async () => {
@@ -42,135 +43,83 @@ describe("ignores", () => {
   });
 });
 
-describe("module", async () => {
-  const results = await eslint.lintFiles("./test/fixtures/module.js");
-
+describe("module", () => {
   test("finds: unicorn/no-top-level-side-effects", () => {
-    expect(findMessage(results, "unicorn/no-top-level-side-effects")).toBeDefined();
+    expect(messages("module.js", "unicorn/no-top-level-side-effects")).not.toStrictEqual([]);
   });
 
   test("finds: no-undef for node globals", () => {
-    const messages = results.at(0)?.messages.filter(item => item.ruleId === "no-undef");
-
-    expect(messages?.map(item => item.message)).toContain("'process' is not defined.");
+    expect(messages("module.js", "no-undef").map(item => item.message)).toContain("'process' is not defined.");
   });
 
   test("finds no: unicorn/single-line-block-comment-style", () => {
-    expect(findMessage(results, "unicorn/single-line-block-comment-style")).toBeUndefined();
+    expect(messages("module.js", "unicorn/single-line-block-comment-style")).toStrictEqual([]);
   });
 });
 
-describe.each(["vite.config.js", ".prettierrc.js"])("config file: %s", async fixture => {
-  const results = await eslint.lintFiles(`./test/fixtures/${fixture}`);
-
+describe.each(["vite.config.js", ".prettierrc.js"])("config file: %s", fixture => {
   test("finds no: unicorn/no-top-level-side-effects", () => {
-    expect(findMessage(results, "unicorn/no-top-level-side-effects")).toBeUndefined();
+    expect(messages(fixture, "unicorn/no-top-level-side-effects")).toStrictEqual([]);
   });
 
   test("finds no: no-undef", () => {
-    expect(findMessage(results, "no-undef")).toBeUndefined();
+    expect(messages(fixture, "no-undef")).toStrictEqual([]);
   });
 });
 
-describe("browser", async () => {
-  const results = await eslint.lintFiles("./test/fixtures/browser.js");
-
-  test("finds: no-alert", () => {
-    expect(findMessage(results, "no-alert")).toBeDefined();
-  });
-
-  test("finds: no-unused-vars", () => {
-    expect(findMessage(results, "no-unused-vars")).toBeDefined();
-  });
-
-  test("finds: unicorn/no-unsafe-dom-html", () => {
-    expect(findMessage(results, "unicorn/no-unsafe-dom-html")).toBeDefined();
-  });
-
-  test("finds: unicorn/consistent-function-style", () => {
-    expect(findMessage(results, "unicorn/consistent-function-style")).toBeDefined();
-  });
-
-  test("finds: @stylistic/list-style", () => {
-    expect(findMessage(results, "@stylistic/list-style")).toBeDefined();
-  });
-
-  test("finds: @stylistic/padding-line-between-statements", () => {
-    expect(findMessage(results, "@stylistic/padding-line-between-statements")).toBeDefined();
-  });
-
-  test("finds: @stylistic/quotes", () => {
-    expect(findMessage(results, "@stylistic/quotes")).toBeDefined();
+describe("browser", () => {
+  test.each([
+    "no-alert",
+    "no-duplicate-imports",
+    "no-unused-vars",
+    "unicorn/no-unsafe-dom-html",
+    "unicorn/consistent-function-style",
+    "regexp/prefer-w",
+    "@stylistic/arrow-parens",
+    "@stylistic/list-style",
+    "@stylistic/padding-line-between-statements",
+    "@stylistic/quotes"
+  ])("finds: %s", ruleId => {
+    expect(messages("browser.js", ruleId)).not.toStrictEqual([]);
   });
 
   test("finds: no-undef for browser globals", () => {
-    const messages = results.at(0)?.messages.filter(item => item.ruleId === "no-undef");
-
-    expect(messages?.map(item => item.message)).toContain("'window' is not defined.");
+    expect(messages("browser.js", "no-undef").map(item => item.message)).toContain("'window' is not defined.");
   });
 });
 
-describe("browser: v34", async () => {
-  const results = await eslint.lintFiles("./test/fixtures/browser.js");
-
-  test("finds: @stylistic/arrow-parens", () => {
-    expect(findMessage(results, "@stylistic/arrow-parens")).toBeDefined();
-  });
-
-  test("finds: regexp/prefer-w", () => {
-    expect(findMessage(results, "regexp/prefer-w")).toBeDefined();
-  });
-
-  test("finds: no-duplicate-imports", () => {
-    expect(findMessage(results, "no-duplicate-imports")).toBeDefined();
-  });
-});
-
-describe("cjs", async () => {
-  const results = await eslint.lintFiles("./test/fixtures/cjs.cjs");
-
+describe("cjs", () => {
   test("finds: unicorn/prefer-node-protocol", () => {
-    expect(findMessage(results, "unicorn/prefer-node-protocol")).toBeDefined();
+    expect(messages("cjs.cjs", "unicorn/prefer-node-protocol")).not.toStrictEqual([]);
   });
 
   test("finds no: unicorn/prefer-module", () => {
-    expect(findMessage(results, "unicorn/prefer-module")).toBeUndefined();
+    expect(messages("cjs.cjs", "unicorn/prefer-module")).toStrictEqual([]);
   });
 
   test("finds: no-undef only for browser globals", () => {
-    const messages = results.at(0)?.messages.filter(item => item.ruleId === "no-undef");
-
-    expect(messages?.map(item => item.message)).toStrictEqual(["'window' is not defined."]);
+    expect(messages("cjs.cjs", "no-undef").map(item => item.message)).toStrictEqual(["'window' is not defined."]);
   });
 
   test("finds: unused disable directive", () => {
-    const message = results.at(0)?.messages.find(item => item.ruleId === null && item.message.startsWith("Unused eslint-disable directive"));
+    const message = results.get("cjs.cjs")?.messages.find(item => item.ruleId === null && item.message.startsWith("Unused eslint-disable directive"));
 
     expect(message).toBeDefined();
   });
 });
 
-describe("ts", async () => {
-  const results = await eslint.lintFiles("./test/fixtures/ts.ts");
-
-  test("finds: @typescript-eslint/no-non-null-assertion", () => {
-    expect(findMessage(results, "@typescript-eslint/no-non-null-assertion")).toBeDefined();
-  });
-
-  test("finds: @typescript-eslint/no-unused-vars", () => {
-    expect(findMessage(results, "@typescript-eslint/no-unused-vars")).toBeDefined();
-  });
-
-  test("finds: @stylistic/type-annotation-spacing", () => {
-    expect(findMessage(results, "@stylistic/type-annotation-spacing")).toBeDefined();
-  });
-
-  test("finds: @typescript-eslint/array-type", () => {
-    expect(findMessage(results, "@typescript-eslint/array-type")).toBeDefined();
+describe("ts", () => {
+  test.each([
+    "@typescript-eslint/no-non-null-assertion",
+    "@typescript-eslint/no-unused-vars",
+    "@typescript-eslint/array-type",
+    "@stylistic/type-annotation-spacing"
+  ])("finds: %s", ruleId => {
+    expect(messages("ts.ts", ruleId)).not.toStrictEqual([]);
   });
 
   test("finds no: no-unused-vars", () => {
-    expect(findMessage(results, "no-unused-vars")).toBeUndefined();
+    expect(messages("ts.ts", "no-unused-vars")).toStrictEqual([]);
   });
 
   test("uses: ts variants of all active core rules", async () => {
@@ -195,15 +144,19 @@ describe.each([
   "x.svelte",
   "x.vue",
   "x.astro"
-])("typescript: %s", async path => {
-  const config = await eslint.calculateConfigForFile(path);
+])("typescript: %s", async file => {
+  const config = await eslint.calculateConfigForFile(file);
 
   test("uses: @typescript-eslint/no-unused-vars", () => {
     expect(config?.rules?.["@typescript-eslint/no-unused-vars"]?.[0]).toBe(2);
   });
 
+  test("uses no: no-undef", () => {
+    expect(config?.rules?.["no-undef"]?.[0]).toBe(0);
+  });
+
   test("uses: extraFileExtensions", () => {
-    expect(config?.languageOptions.parserOptions).toHaveProperty("extraFileExtensions", [
+    expect(config?.languageOptions).toHaveProperty(["parserOptions", "extraFileExtensions"], [
       ".svelte",
       ".vue",
       ".astro"
@@ -238,9 +191,9 @@ export const label = loud => {
   return text;
 };
 `;
-  const results = await new ESLint({ fix: true }).lintText(code, { filePath: "x.js" });
+  const fixed = await new ESLint({ fix: true }).lintText(code, { filePath: "x.js" });
 
   test("leaves no messages without circular fixes", () => {
-    expect(results.at(0)?.messages).toStrictEqual([]);
+    expect(fixed.at(0)?.messages).toStrictEqual([]);
   });
 });

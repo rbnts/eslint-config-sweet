@@ -15,7 +15,7 @@ npm i -D eslint typescript eslint-config-sweet
 
 ## Usage
 
-To use the package, follow the ESLint docs about [integrating shareable configs](https://eslint.org/docs/latest/use/configure/configuration-files#using-a-shareable-configuration-package).
+To use the package, follow the ESLint docs about [integrating shareable configs](https://eslint.org/docs/latest/use/configure/configuration-files#use-a-shareable-configuration-package).
 
 ```js
 import { defineConfig } from "eslint/config";
@@ -42,7 +42,7 @@ export default defineConfig(
 );
 ```
 
-`sweet` ignores `dist`, `build`, `out`, and `public` folders. To also skip everything in your `.gitignore`, [include it](https://eslint.org/docs/latest/use/configure/ignore#including-gitignore-files) in your config:
+`sweet` ignores `dist`, `build`, `out`, and `public` folders. To also skip everything in your `.gitignore`, [include it](https://eslint.org/docs/latest/use/configure/ignore#include-gitignore-files) in your config:
 
 ```js
 import { fileURLToPath } from "node:url";

@@ -17,7 +17,7 @@ export default defineConfig(
     "ignores"
   ),
   {
-    name: "globals",
+    name: "linter-options",
     linterOptions: {
       reportUnusedDisableDirectives: "error",
       reportUnusedInlineConfigs: "error"
@@ -121,7 +121,6 @@ export default defineConfig(
       "prefer-const": "error",
       "prefer-destructuring": "error",
       "prefer-exponentiation-operator": "error",
-      "prefer-named-capture-group": "error",
       "prefer-object-has-own": "error",
       "prefer-object-spread": "error",
       "prefer-promise-reject-errors": "error",
@@ -141,7 +140,6 @@ export default defineConfig(
       regexp.configs.recommended,
       stylistic.configs.customize({
         semi: true,
-        quotes: "double",
         braceStyle: "1tbs",
         commaDangle: "never",
         jsx: false
@@ -220,6 +218,8 @@ export default defineConfig(
       "@stylistic/semi-style": "error",
       "@stylistic/switch-colon-spacing": "error",
 
+      "regexp/prefer-named-capture-group": "error",
+
       "unicorn/consistent-boolean-name": "off",
       "unicorn/consistent-destructuring": "error",
       "unicorn/consistent-function-style": [
@@ -275,6 +275,8 @@ export default defineConfig(
       ts.configs.stylisticTypeChecked
     ],
     rules: {
+      // upstream scopes these to ts files only, sfc files need them too
+      ...ts.configs.eslintRecommended.rules,
       "@typescript-eslint/array-type": [
         "error",
         {
@@ -313,7 +315,6 @@ export default defineConfig(
       "no-use-before-define": "off",
       "@typescript-eslint/no-use-before-define": "error",
       "@typescript-eslint/no-useless-empty-export": "error",
-      "@typescript-eslint/no-unsafe-type-assertion": "error",
       "no-unused-private-class-members": "off",
       "@typescript-eslint/no-unused-private-class-members": "error",
       "prefer-destructuring": "off",
