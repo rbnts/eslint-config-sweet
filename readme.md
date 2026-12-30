@@ -57,6 +57,36 @@ export default defineConfig(
 );
 ```
 
+## Svelte, Vue, and Astro
+
+`sweet` applies its TypeScript rules to `.svelte`, `.vue`, and `.astro` files, as well as `.tsx`. ESLint can't parse framework files on its own, so add the framework's ESLint plugin, which brings the parser. Put it after `sweet`, and hand it the TypeScript parser for the script blocks. For Svelte, adapted from the [`eslint-plugin-svelte` guide](https://sveltejs.github.io/eslint-plugin-svelte/user-guide/):
+
+```console
+npm i -D eslint-plugin-svelte typescript-eslint
+```
+
+```js
+import { defineConfig } from "eslint/config";
+import sweet from "eslint-config-sweet";
+import svelte from "eslint-plugin-svelte";
+import ts from "typescript-eslint";
+
+export default defineConfig(
+  sweet,
+  svelte.configs.recommended,
+  {
+    files: ["**/*.svelte", "**/*.svelte.ts", "**/*.svelte.js"],
+    languageOptions: {
+      parserOptions: {
+        parser: ts.parser
+      }
+    }
+  }
+);
+```
+
+For Vue and Astro, set `parserOptions.parser` the same way, as described in the [`eslint-plugin-vue`](https://eslint.vuejs.org/user-guide/#how-to-use-a-custom-parser) and [`astro-eslint-parser`](https://github.com/ota-meshi/astro-eslint-parser#readme) docs. `sweet` already sets `projectService` and `extraFileExtensions`.
+
 ## Pro Tip for VS Code
 
 To make your experience even better, Microsoft has added a rad feature to VS Code that makes cleaning up `import` and `export` statements a breeze! Go to your user settings via `⌘ + ⇧ + p`, then type `user json`, and hit enter. Add `"source.organizeImports": "explicit"` to `"editor.codeActionsOnSave"` as seen [here in the VS Code docs](https://code.visualstudio.com/docs/typescript/typescript-refactoring#_code-actions-on-save), and save that bad boy.

@@ -52,11 +52,9 @@ export default defineConfig(
       "default-case": "error",
       "default-case-last": "error",
       "default-param-last": "error",
-      "dot-notation": "error",
       "eqeqeq": "error",
       "grouped-accessor-pairs": "error",
       "guard-for-in": "error",
-      "init-declarations": "error",
       "max-classes-per-file": "error",
       "max-depth": "error",
       "max-lines-per-function": "error",
@@ -104,7 +102,6 @@ export default defineConfig(
       "no-shadow": "error",
       "no-throw-literal": "error",
       "no-undef-init": "error",
-      "no-underscore-dangle": "error",
       "no-unneeded-ternary": "error",
       "no-unused-expressions": "error",
       "no-useless-call": "error",
@@ -121,7 +118,6 @@ export default defineConfig(
         "error",
         "never"
       ],
-      "prefer-arrow-callback": "error",
       "prefer-const": "error",
       "prefer-destructuring": "error",
       "prefer-exponentiation-operator": "error",
@@ -152,11 +148,6 @@ export default defineConfig(
       })
     ],
     rules: {
-      "@stylistic/array-element-newline": [
-        "error",
-        "consistent"
-      ],
-      "@stylistic/array-bracket-newline": "error",
       "@stylistic/arrow-parens": [
         "error",
         "as-needed"
@@ -168,27 +159,19 @@ export default defineConfig(
         }
       ],
       "@stylistic/function-call-spacing": "error",
-      "@stylistic/function-paren-newline": [
+      "@stylistic/lines-around-comment": [
         "error",
-        "multiline-arguments"
+        {
+          allowBlockStart: true,
+          allowObjectStart: true,
+          allowArrayStart: true,
+          allowClassStart: true
+        }
       ],
-      "@stylistic/lines-around-comment": "error",
       "@stylistic/multiline-comment-style": "error",
       "@stylistic/newline-per-chained-call": "error",
       "@stylistic/no-confusing-arrow": "error",
       "@stylistic/no-extra-semi": "error",
-      "@stylistic/object-curly-newline": [
-        "error",
-        {
-          consistent: true
-        }
-      ],
-      "@stylistic/object-property-newline": [
-        "error",
-        {
-          allowAllPropertiesOnSameLine: true
-        }
-      ],
       "@stylistic/padding-line-between-statements": [
         "error",
         {
@@ -237,6 +220,7 @@ export default defineConfig(
       "@stylistic/semi-style": "error",
       "@stylistic/switch-colon-spacing": "error",
 
+      "unicorn/consistent-boolean-name": "off",
       "unicorn/consistent-destructuring": "error",
       "unicorn/consistent-function-style": [
         "error",
@@ -250,9 +234,20 @@ export default defineConfig(
           typedVariables: "arrow-function"
         }
       ],
+      "unicorn/max-nested-calls": "off",
+      "unicorn/no-asterisk-prefix-in-documentation-comments": "off",
       "unicorn/no-named-default": "off",
       "unicorn/no-null": "off",
       "unicorn/no-unsafe-dom-html": "error",
+      "unicorn/prefer-default-parameters": [
+        "error",
+        {
+          checkFallbackExpressions: false
+        }
+      ],
+      "unicorn/prefer-early-return": "off",
+      "unicorn/prefer-number-coercion": "off",
+      "unicorn/prefer-ternary": "off",
       "unicorn/single-line-block-comment-style": [
         "error",
         "single-line"
@@ -261,10 +256,18 @@ export default defineConfig(
   },
   {
     name: "typescript",
-    files: ["**/*.{ts,mts,cts}"],
+    files: [
+      "**/*.{ts,mts,cts,tsx}",
+      "**/*.{svelte,vue,astro}"
+    ],
     languageOptions: {
       parserOptions: {
-        projectService: true
+        projectService: true,
+        extraFileExtensions: [
+          ".svelte",
+          ".vue",
+          ".astro"
+        ]
       }
     },
     extends: [
@@ -298,8 +301,6 @@ export default defineConfig(
       "default-param-last": "off",
       "@typescript-eslint/default-param-last": "error",
       "@typescript-eslint/explicit-member-accessibility": "error",
-      "init-declarations": "off",
-      "@typescript-eslint/init-declarations": "error",
       "max-params": "off",
       "@typescript-eslint/max-params": "error",
       "@typescript-eslint/member-ordering": "error",
@@ -322,6 +323,13 @@ export default defineConfig(
       "@typescript-eslint/promise-function-async": "error",
       "@typescript-eslint/strict-void-return": "error",
       "@typescript-eslint/switch-exhaustiveness-check": "error"
+    }
+  },
+  {
+    name: "svelte",
+    files: ["**/*.svelte"],
+    rules: {
+      "unicorn/no-top-level-assignment-in-function": "off"
     }
   },
   {

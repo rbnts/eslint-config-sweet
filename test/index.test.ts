@@ -91,8 +91,8 @@ describe("browser", async () => {
     expect(findMessage(results, "unicorn/consistent-function-style")).toBeDefined();
   });
 
-  test("finds: @stylistic/object-property-newline", () => {
-    expect(findMessage(results, "@stylistic/object-property-newline")).toBeDefined();
+  test("finds: @stylistic/list-style", () => {
+    expect(findMessage(results, "@stylistic/list-style")).toBeDefined();
   });
 
   test("finds: @stylistic/padding-line-between-statements", () => {
@@ -171,5 +171,76 @@ describe("ts", async () => {
 
   test("finds no: no-unused-vars", () => {
     expect(findMessage(results, "no-unused-vars")).toBeUndefined();
+  });
+
+  test("uses: ts variants of all active core rules", async () => {
+    const config = await eslint.calculateConfigForFile("x.ts");
+    const tsRules = Object.entries(config?.plugins["@typescript-eslint"]?.rules ?? {});
+    const baseRules = tsRules.flatMap(([name, rule]) => {
+      const documentation = rule.meta?.docs;
+
+      if (!documentation || rule.meta?.deprecated || !("extendsBaseRule" in documentation) || !documentation.extendsBaseRule) {
+        return [];
+      }
+
+      return typeof documentation.extendsBaseRule === "string" ? documentation.extendsBaseRule : name;
+    });
+
+    expect(baseRules.filter(name => config?.rules?.[name]?.[0])).toStrictEqual([]);
+  });
+});
+
+describe.each([
+  "x.tsx",
+  "x.svelte",
+  "x.vue",
+  "x.astro"
+])("typescript: %s", async path => {
+  const config = await eslint.calculateConfigForFile(path);
+
+  test("uses: @typescript-eslint/no-unused-vars", () => {
+    expect(config?.rules?.["@typescript-eslint/no-unused-vars"]?.[0]).toBe(2);
+  });
+
+  test("uses: extraFileExtensions", () => {
+    expect(config?.languageOptions.parserOptions).toHaveProperty("extraFileExtensions", [
+      ".svelte",
+      ".vue",
+      ".astro"
+    ]);
+  });
+});
+
+describe("svelte", async () => {
+  const config = await eslint.calculateConfigForFile("x.svelte");
+
+  test("uses no: unicorn/no-top-level-assignment-in-function", () => {
+    expect(config?.rules?.["unicorn/no-top-level-assignment-in-function"]?.[0]).toBe(0);
+  });
+});
+
+describe("fixes", async () => {
+  const code = `/**
+ * Returns a label.
+ * @param {boolean} loud - Whether to shout.
+ * @returns {string} The label.
+ */
+export const label = loud => {
+  /* volume */
+  let text;
+
+  if (loud) {
+    text = "LOUD";
+  } else {
+    text = "quiet";
+  }
+
+  return text;
+};
+`;
+  const results = await new ESLint({ fix: true }).lintText(code, { filePath: "x.js" });
+
+  test("leaves no messages without circular fixes", () => {
+    expect(results.at(0)?.messages).toStrictEqual([]);
   });
 });

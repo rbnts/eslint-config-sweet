@@ -1,6 +1,6 @@
 import config from "config";
 
-config.init();
+globalThis.config = config;
 
 /** @type {string} */
 const name = "module";

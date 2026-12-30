@@ -1,5 +1,23 @@
 # changelog
 
+## v36.0.0 (30-12-2026)
+
+- lint `.svelte`, `.vue`, `.astro` and `.tsx` with the typescript rules again, see readme for the parser setup
+- upgrade `@stylistic/eslint-plugin` to v6, `eslint-plugin-unicorn` to v81, `typescript-eslint`, `eslint-plugin-regexp`, `globals`
+- replace deprecated `@stylistic` newline rules with `@stylistic/list-style`
+- drop `dot-notation`, it clashes with `noPropertyAccessFromIndexSignature` (ts files keep `@typescript-eslint/dot-notation`)
+- drop `init-declarations`, it clashes with `no-undef-init` and `unicorn/no-useless-undefined`
+- drop `no-underscore-dangle`, it clashes with `unicorn/name-replacements` fixes like `number_`
+- drop `prefer-arrow-callback`, it breaks `new`-able `vi.fn(function…)` mocks and `unicorn/consistent-function-style` covers the rest
+- allow comments at the start of blocks, objects, arrays and classes, `@stylistic/lines-around-comment` clashed with `@stylistic/padded-blocks`
+- turn off `unicorn/no-asterisk-prefix-in-documentation-comments`, it clashes with `@stylistic/multiline-comment-style`
+- turn off fallback checks of `unicorn/prefer-default-parameters`, it suggested dropping `?? null` fallbacks
+- turn off `unicorn/prefer-number-coercion`, it changes behavior (`Number("16px")` is `NaN`)
+- turn off `unicorn/consistent-boolean-name`, `unicorn/max-nested-calls`, `unicorn/prefer-early-return`, `unicorn/prefer-ternary`, too opinionated
+- turn off `unicorn/no-top-level-assignment-in-function` in `.svelte` files, it misfires in component scripts
+- `unicorn/no-top-level-side-effects` focuses on global mutations since unicorn v79 and no longer reports unknown calls like `config.init()`
+- test for circular fixes and missing ts rule variants
+
 ## v35.0.0 (17-10-2026)
 
 - allow single-line block comments again
